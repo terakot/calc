@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькуляторы для монтажа заборов</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #10b981;
+            --background-color: #f8fafc;
+            --card-background: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --border-radius: 8px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #1d4ed8 100%);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: var(--card-background);
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+            margin: 2rem 0 0 0;
+            box-shadow: var(--shadow);
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            background: transparent;
+            border: none;
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: var(--transition);
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav-tab:hover {
+            background: #f1f5f9;
+            color: var(--text-primary);
+        }
+
+        .nav-tab.active {
+            background: var(--primary-color);
+            color: white;
+            border-bottom-color: var(--secondary-color);
+        }
+
+        .calculator-content {
+            background: var(--card-background);
+            border-radius: 0 0 var(--border-radius) var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .calculator {
+            display: none;
+        }
+
+        .calculator.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .calculator-header {
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .calculator-header h2 {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .calculator-header p {
+            color: var(--text-secondary);
+        }
+
+        .form-grid {
+            display: grid;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 0.75rem;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+            background: white;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgb(37 99 235 / 0.1);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        .btn {
+            padding: 0.75rem 2rem;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--text-secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+        }
+
+        .btn-success {
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .results {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border: 2px solid var(--primary-color);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-top: 2rem;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .results h3 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+            text-align: center;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .result-item {
+            background: white;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--secondary-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .result-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--secondary-color);
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            cursor: help;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 300px;
+            background-color: var(--text-primary);
+            color: white;
+            text-align: center;
+            border-radius: var(--border-radius);
+            padding: 0.5rem;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -150px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .help-icon {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .footer {
+            background: var(--text-primary);
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 4rem;
+        }
+
+        .error-message {
+            color: #dc2626;
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        .success-message {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            margin: 1rem 0;
+            border: 1px solid #a7f3d0;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .nav-tabs {
+                flex-direction: column;
+            }
+            
+            .nav-tab {
+                text-align: center;
+            }
+            
+            .calculator-content {
+                padding: 1rem;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .copy-btn {
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+            transition: var(--transition);
+        }
+
+        .copy-btn:hover {
+            background: #059669;
+        }
+
+        .last-calculations {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin: 2rem 0;
+            box-shadow: var(--shadow);
+        }
+
+        .last-calculations h3 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .calculation-history {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .history-item {
+            padding: 0.75rem;
+            background: #f8fafc;
+            border-radius: var(--border-radius);
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .spacing-visualization {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: white;
+            border-radius: var(--border-radius);
+            border: 2px solid var(--border-color);
+        }
+
+        .visualization-container {
+            display: flex;
+            justify-content: center;
+            margin: 1rem 0;
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            overflow-x: auto;
+        }
+
+        .formula-tooltip {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border: 1px solid var(--primary-color);
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        #spacing-canvas {
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            max-width: 100%;
+            height: auto;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <h1><i class="fas fa-calculator"></i> Калькуляторы для монтажа заборов</h1>
+            <p>Профессиональные расчёты материалов для металлического штакетника и профнастила</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-calculator="spacing">
+                <i class="fas fa-ruler-horizontal"></i>
+                Расстояние между штакетинами
+            </button>
+            <button class="nav-tab" data-calculator="shtaketnik">
+                <i class="fas fa-border-style"></i>
+                Количество штакетника
+            </button>
+            <button class="nav-tab" data-calculator="profnastil">
+                <i class="fas fa-building"></i>
+                Забор из профнастила
+            </button>
+            <button class="nav-tab" data-calculator="screws">
+                <i class="fas fa-tools"></i>
+                Саморезы
+            </button>
+            <button class="nav-tab" data-calculator="perimeter">
+                <i class="fas fa-vector-square"></i>
+                Периметр участка
+            </button>
+            <button class="nav-tab" data-calculator="even-spacing">
+                <i class="fas fa-align-justify"></i>
+                Равномерная разметка
+            </button>
+        </nav>
+
+        <div class="calculator-content">
+            <!-- Calculator 1: Spacing -->
+            <div id="spacing" class="calculator active">
+                <div class="calculator-header">
+                    <h2>Калькулятор расстояния между штакетинами (шахматка)</h2>
+                    <p>Расчёт точного расстояния между планками для равномерного распределения</p>
+                </div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="section-length">
+                            Длина секции забора (м)
+                            <span class="tooltip">
+                                <i class="fas fa-question-circle help-icon"></i>
+                                <span class="tooltiptext">Длина одной секции забора между столбами в метрах</span>
+                            </span>
+                        </label>
+                        <input type="number" id="section-length" step="0.1" min="0.1" placeholder="Например: 2.5">
+                        <div class="error-message" id="section-length-error"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="plank-width">
+                            Ширина штакетины (мм)
+                            <span class="tooltip">
+                                <i class="fas fa-question-circle help-icon"></i>
+                                <span class="tooltiptext">Ширина одной планки штакетника в миллиметрах</span>
+                            </span>
+                        </label>
+                        <input type="number" id="plank-width" value="125" min="1" placeholder="Например: 125">
+                        <div class="error-message" id="plank-width-error"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="plank-count">
+                            Количество планок
+                            <span class="tooltip">
+                                <i class="fas fa-question-circle help-icon"></i>
+                                <span class="tooltiptext">Общее количество штакетин в секции</span>
+                            </span>
+                        </label>
+                        <input type="number" id="plank-count" min="2" placeholder="Например: 10">
+                        <div class="error-message" id="plank-count-error"></div>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button class="btn btn-primary" onclick="calculateSpacing()">
+                        <i class="fas fa-calculator"></i>
+                        Рассчитать
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearForm('spacing')">
+                        <i class="fas fa-eraser"></i>
+                        Очистить
+                    </button>
+                </div>
+                
+                <div id="spacing-results" class="results">
+                    <h3>Результат расчёта</h3>
+                    <div class="results-grid">
+                        <div class="result-item">
+                            <span class="result-label">Расстояние между штакетинами:</span>
+                            <span class="result-value" id="spacing-distance">0 мм</span>
+                        </div>
+                    </div>
+                    <button class="copy-btn" onclick="copyResults('spacing')">
+                        <i class="fas fa-copy"></i>
+                        Копировать результат
+                    </button>
+                </div>
+            </div>
+
+            <!-- Calculator 2: Shtaketnik -->
+            <div id="shtaketnik" class="calculator">
+                <div class="calculator-header">
+                    <h2>Калькулятор количества штакетника</h2>
+                    <p>Расчёт материалов для забора из металлического штакетника</p>
+                </div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="fence-length">Длина забора (м)</label>
+                        <input type="number" id="fence-length" step="0.1" min="0.1" placeholder="Например: 50">
+                        <div class="error-message" id="fence-length-error"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="fence-height">Высота забора (м)</label>
+                        <input type="number" id="fence-height" step="0.1" min="0.1" placeholder="Например: 2">
+                        <div class="error-message" id="fence-height-error"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="shtaketnik-width">Ширина штакетины (мм)</label>
+                        <input type="number" id="shtaketnik-width" value="125" min="1" placeholder="125">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="gap-width">Зазор между штакетинами (мм)</label>
+                        <input type="number" id="gap-width" value="50" min="1" placeholder="50">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="mounting-type">Тип монтажа</label>
+                        <select id="mounting-type">
+                            <option value="single">Односторонний</option>
+                            <option value="chess">Двусторонний шахматка</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="lag-count-shtaketnik">Количество лаг</label>
+                        <select id="lag-count-shtaketnik">
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="price-per-meter">Цена за погонный метр (₽) - опционально</label>
+                        <input type="number" id="price-per-meter" step="0.01" min="0" placeholder="Например: 150">
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button class="btn btn-primary" onclick="calculateShtaketnik()">
+                        <i class="fas fa-calculator"></i>
+                        Рассчитать
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearForm('shtaketnik')">
+                        <i class="fas fa-eraser"></i>
+                        Очистить
+                    </button>
+                </div>
+                
+                <div id="shtaketnik-results" class="results">
+                    <h3>Результаты расчёта штакетника</h3>
+                    <div class="results-grid">
+                        <div class="result-item">
+                            <span class="result-label">Количество планок:</span>
+                            <span class="result-value" id="shtaketnik-planks">0 шт</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Общая длина материала:</span>
+                            <span class="result-value" id="shtaketnik-length">0 м</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Количество саморезов:</span>
+                            <span class="result-value" id="shtaketnik-screws">0 шт</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Стоимость материала:</span>
+                            <span class="result-value" id="shtaketnik-cost">—</span>
+                        </div>
+                    </div>
+                    <button class="copy-btn" onclick="copyResults('shtaketnik')">
+                        <i class="fas fa-copy"></i>
+                        Копировать результаты
+                    </button>
+                </div>
+            </div>
+
+            <!-- Calculator 3: Profnastil -->
+            <div id="profnastil" class="calculator">
+                <div class="calculator-header">
+                    <h2>Калькулятор забора из профнастила</h2>
+                    <p>Расчёт материалов для забора из профилированного листа</p>
+                </div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="prof-fence-length">Длина забора (м)</label>
+                        <input type="number" id="prof-fence-length" step="0.1" min="0.1" placeholder="Например: 50">
+                        <div class="error-message" id="prof-fence-length-error"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="prof-fence-height">Высота забора (м)</label>
+                        <input type="number" id="prof-fence-height" step="0.1" min="0.1" placeholder="Например: 2">
+                        <div class="error-message" id="prof-fence-height-error"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sheet-width">Рабочая ширина листа (м)</label>
+                        <input type="number" id="sheet-width" value="1.1" step="0.1" min="0.1" placeholder="1.1">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="post-distance">Расстояние между столбами (м)</label>
+                        <input type="number" id="post-distance" value="2.5" step="0.1" min="0.1" placeholder="2.5">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="concrete-depth">Глубина бетонирования (м)</label>
+                        <input type="number" id="concrete-depth" value="1.2" step="0.1" min="0.1" placeholder="1.2">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="lag-count-prof">Количество лаг</label>
+                        <select id="lag-count-prof">
+                            <option value="2" selected>2</option>
+                            <option value="3">3</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sheet-price">Цена за лист (₽) - опционально</label>
+                        <input type="number" id="sheet-price" step="0.01" min="0" placeholder="Например: 800">
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button class="btn btn-primary" onclick="calculateProfnastil()">
+                        <i class="fas fa-calculator"></i>
+                        Рассчитать
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearForm('profnastil')">
+                        <i class="fas fa-eraser"></i>
+                        Очистить
+                    </button>
+                </div>
+                
+                <div id="profnastil-results" class="results">
+                    <h3>Результаты расчёта профнастила</h3>
+                    <div class="results-grid">
+                        <div class="result-item">
+                            <span class="result-label">Количество листов:</span>
+                            <span class="result-value" id="prof-sheets">0 шт</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Количество столбов:</span>
+                            <span class="result-value" id="prof-posts">0 шт</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Длина лаг:</span>
+                            <span class="result-value" id="prof-lags">0 м</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Количество саморезов:</span>
+                            <span class="result-value" id="prof-screws">0 шт</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Объём бетона:</span>
+                            <span class="result-value" id="prof-concrete">0 м³</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Стоимость листов:</span>
+                            <span class="result-value" id="prof-cost">—</span>
+                        </div>
+                    </div>
+                    <button class="copy-btn" onclick="copyResults('profnastil')">
+                        <i class="fas fa-copy"></i>
+                        Копировать результаты
+                    </button>
+                </div>
+            </div>
+
+            <!-- Calculator 4: Screws -->
+            <div id="screws" class="calculator">
+                <div class="calculator-header">
+                    <h2>Калькулятор саморезов</h2>
+                    <p>Расчёт количества и веса саморезов для монтажа</p>
+                </div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="material-type">Тип материала</label>
+                        <select id="material-type">
+                            <option value="profnastil">Профнастил</option>
+                            <option value="shtaketnik">Штакетник</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="element-count">Количество листов/планок</label>
+                        <input type="number" id="element-count" min="1" placeholder="Например: 45">
+                        <div class="error-message" id="element-count-error"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="lag-count-screws">Количество лаг</label>
+                        <select id="lag-count-screws">
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button class="btn btn-primary" onclick="calculateScrews()">
+                        <i class="fas fa-calculator"></i>
+                        Рассчитать
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearForm('screws')">
+                        <i class="fas fa-eraser"></i>
+                        Очистить
+                    </button>
+                </div>
+                
+                <div id="screws-results" class="results">
+                    <h3>Результаты расчёта саморезов</h3>
+                    <div class="results-grid">
+                        <div class="result-item">
+                            <span class="result-label">Количество саморезов:</span>
+                            <span class="result-value" id="screws-count">0 шт</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Вес саморезов:</span>
+                            <span class="result-value" id="screws-weight">0 кг</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">С запасом 10%:</span>
+                            <span class="result-value" id="screws-reserve">0 шт</span>
+                        </div>
+                    </div>
+                    <button class="copy-btn" onclick="copyResults('screws')">
+                        <i class="fas fa-copy"></i>
+                        Копировать результаты
+                    </button>
+                </div>
+            </div>
+
+            <!-- Calculator 5: Perimeter -->
+            <div id="perimeter" class="calculator">
+                <div class="calculator-header">
+                    <h2>Универсальный калькулятор периметра</h2>
+                    <p>Расчёт общей длины забора для прямоугольного или произвольного участка</p>
+                </div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="area-type">Тип участка</label>
+                        <select id="area-type" onchange="toggleAreaInputs()">
+                            <option value="rectangular">Прямоугольный</option>
+                            <option value="custom">Произвольный</option>
+                        </select>
+                    </div>
+                    
+                    <div id="rectangular-inputs">
+                        <div class="form-group">
+                            <label for="area-length">Длина участка (м)</label>
+                            <input type="number" id="area-length" step="0.1" min="0.1" placeholder="Например: 25">
+                            <div class="error-message" id="area-length-error"></div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="area-width">Ширина участка (м)</label>
+                            <input type="number" id="area-width" step="0.1" min="0.1" placeholder="Например: 15">
+                            <div class="error-message" id="area-width-error"></div>
+                        </div>
+                    </div>
+                    
+                    <div id="custom-inputs" style="display: none;">
+                        <div class="form-group">
+                            <label for="side-a">Длина стороны A (м)</label>
+                            <input type="number" id="side-a" step="0.1" min="0.1" placeholder="Например: 25">
+                            <div class="error-message" id="side-a-error"></div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="side-b">Длина стороны B (м)</label>
+                            <input type="number" id="side-b" step="0.1" min="0.1" placeholder="Например: 15">
+                            <div class="error-message" id="side-b-error"></div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="side-c">Длина стороны C (м)</label>
+                            <input type="number" id="side-c" step="0.1" min="0.1" placeholder="Например: 30">
+                            <div class="error-message" id="side-c-error"></div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="side-d">Длина стороны D (м)</label>
+                            <input type="number" id="side-d" step="0.1" min="0.1" placeholder="Например: 20">
+                            <div class="error-message" id="side-d-error"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="gate-width">Вычесть длину ворот/калитки (м)</label>
+                        <input type="number" id="gate-width" value="0" step="0.1" min="0" placeholder="0">
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button class="btn btn-primary" onclick="calculatePerimeter()">
+                        <i class="fas fa-calculator"></i>
+                        Рассчитать
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearForm('perimeter')">
+                        <i class="fas fa-eraser"></i>
+                        Очистить
+                    </button>
+                </div>
+                
+                <div id="perimeter-results" class="results">
+                    <h3>Результат расчёта периметра</h3>
+                    <div class="results-grid">
+                        <div class="result-item">
+                            <span class="result-label">Общая длина забора:</span>
+                            <span class="result-value" id="total-perimeter">0 м</span>
+                        </div>
+                    </div>
+                    <button class="copy-btn" onclick="copyResults('perimeter')">
+                        <i class="fas fa-copy"></i>
+                        Копировать результат
+                    </button>
+                </div>
+            </div>
+
+            <!-- Calculator 6: Even Spacing -->
+            <div id="even-spacing" class="calculator">
+                <div class="calculator-header">
+                    <h2>Калькулятор равномерной разметки штакетника</h2>
+                    <p>Расчёт точного расстояния между штакетинами с равными отступами по краям</p>
+                </div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="span-length">
+                            Длина пролёта (мм)
+                            <span class="tooltip">
+                                <i class="fas fa-question-circle help-icon"></i>
+                                <span class="tooltiptext">Общая длина пролёта между столбами в миллиметрах</span>
+                            </span>
+                        </label>
+                        <input type="number" id="span-length" min="100" placeholder="Например: 2500">
+                        <div class="error-message" id="span-length-error"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="even-plank-count">
+                            Количество штакетин
+                            <span class="tooltip">
+                                <i class="fas fa-question-circle help-icon"></i>
+                                <span class="tooltiptext">Количество штакетин в пролёте</span>
+                            </span>
+                        </label>
+                        <input type="number" id="even-plank-count" min="2" placeholder="Например: 10">
+                        <div class="error-message" id="even-plank-count-error"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="even-plank-width">
+                            Ширина одной штакетины (мм)
+                            <span class="tooltip">
+                                <i class="fas fa-question-circle help-icon"></i>
+                                <span class="tooltiptext">Ширина одной планки штакетника в миллиметрах</span>
+                            </span>
+                        </label>
+                        <input type="number" id="even-plank-width" value="125" min="1" placeholder="Например: 125">
+                        <div class="error-message" id="even-plank-width-error"></div>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button class="btn btn-primary" onclick="calculateEvenSpacing()">
+                        <i class="fas fa-calculator"></i>
+                        Рассчитать
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearForm('even-spacing')">
+                        <i class="fas fa-eraser"></i>
+                        Очистить
+                    </button>
+                </div>
+                
+                <div id="even-spacing-results" class="results">
+                    <h3>Результат расчёта равномерной разметки</h3>
+                    <div class="results-grid">
+                        <div class="result-item">
+                            <span class="result-label">Расстояние между штакетинами:</span>
+                            <span class="result-value" id="even-gap-distance">0 мм</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Отступ от края (слева и справа):</span>
+                            <span class="result-value" id="even-edge-distance">0 мм</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Суммарная ширина штакетин:</span>
+                            <span class="result-value" id="even-total-planks-width">0 мм</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Суммарная длина зазоров:</span>
+                            <span class="result-value" id="even-total-gaps-width">0 мм</span>
+                        </div>
+                    </div>
+                    
+                    <div class="spacing-visualization">
+                        <h4 style="text-align: center; color: var(--primary-color); margin: 1.5rem 0 1rem;">Схема разметки пролёта</h4>
+                        <div class="visualization-container">
+                            <canvas id="spacing-canvas" width="600" height="120"></canvas>
+                        </div>
+                        <div class="formula-tooltip">
+                            <h4 style="color: var(--primary-color); margin-bottom: 0.5rem;">Формула расчёта:</h4>
+                            <p style="font-family: var(--font-family-mono); background: var(--secondary); padding: 0.5rem; border-radius: var(--border-radius); margin: 0.5rem 0;">Зазор = (Длина пролёта - Количество × Ширина штакетины) ÷ (Количество + 1)</p>
+                            <p style="color: var(--text-secondary); font-size: 0.9rem; margin: 0;">Все зазоры одинаковые, включая отступы по краям</p>
+                        </div>
+                    </div>
+                    
+                    <button class="copy-btn" onclick="copyResults('even-spacing')">
+                        <i class="fas fa-copy"></i>
+                        Копировать результат
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="last-calculations">
+            <h3><i class="fas fa-history"></i> Последние расчёты</h3>
+            <div id="calculation-history" class="calculation-history">
+                <p style="color: var(--text-secondary); font-style: italic;">Здесь будут отображаться ваши последние расчёты</p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Калькуляторы для монтажа заборов. Все расчёты носят ориентировочный характер.</p>
+            <p><i class="fas fa-info-circle"></i> Всегда закладывайте 5-10% запас материалов на обрезку и возможные потери.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Global variables for storing calculation history
+        let calculationHistory = [];
+        
+        // Tab switching functionality
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const targetCalculator = tab.dataset.calculator;
+                switchCalculator(targetCalculator);
+            });
+        });
+        
+        function switchCalculator(calculatorId) {
+            // Remove active class from all tabs and calculators
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.calculator').forEach(calc => calc.classList.remove('active'));
+            
+            // Add active class to selected tab and calculator
+            document.querySelector(`[data-calculator="${calculatorId}"]`).classList.add('active');
+            document.getElementById(calculatorId).classList.add('active');
+        }
+        
+        // Validation functions
+        function validateInput(inputId, minValue = 0.01) {
+            const input = document.getElementById(inputId);
+            const errorDiv = document.getElementById(`${inputId}-error`);
+            const value = parseFloat(input.value);
+            
+            if (!value || value < minValue) {
+                errorDiv.textContent = `Введите значение больше ${minValue}`;
+                input.style.borderColor = '#dc2626';
+                return false;
+            } else {
+                errorDiv.textContent = '';
+                input.style.borderColor = '';
+                return true;
+            }
+        }
+        
+        function clearAllErrors() {
+            document.querySelectorAll('.error-message').forEach(error => error.textContent = '');
+            document.querySelectorAll('input').forEach(input => input.style.borderColor = '');
+        }
+        
+        // Calculator 1: Spacing between planks
+        function calculateSpacing() {
+            clearAllErrors();
+            
+            const isValid = [
+                validateInput('section-length', 0.1),
+                validateInput('plank-width', 1),
+                validateInput('plank-count', 2)
+            ].every(valid => valid);
+            
+            if (!isValid) return;
+            
+            const sectionLength = parseFloat(document.getElementById('section-length').value);
+            const plankWidth = parseFloat(document.getElementById('plank-width').value);
+            const plankCount = parseInt(document.getElementById('plank-count').value);
+            
+            if (plankCount < 2) {
+                document.getElementById('plank-count-error').textContent = 'Количество планок должно быть не менее 2';
+                return;
+            }
+            
+            // Calculate spacing using formula: (length_section - plank_width) / (plank_count - 1)
+            const spacing = ((sectionLength * 1000) - (plankWidth * plankCount)) / (plankCount - 1);
+            
+            if (spacing < 0) {
+                document.getElementById('plank-count-error').textContent = 'Слишком много планок для данной длины секции';
+                return;
+            }
+            
+            document.getElementById('spacing-distance').textContent = `${spacing.toFixed(2)} мм`;
+            document.getElementById('spacing-results').classList.add('show');
+            
+            // Add to history
+            addToHistory(`Расстояние между штакетинами: ${spacing.toFixed(2)} мм (секция ${sectionLength}м, ${plankCount} планок)`);
+        }
+        
+        // Calculator 2: Shtaketnik quantity
+        function calculateShtaketnik() {
+            clearAllErrors();
+            
+            const isValid = [
+                validateInput('fence-length', 0.1),
+                validateInput('fence-height', 0.1)
+            ].every(valid => valid);
+            
+            if (!isValid) return;
+            
+            const fenceLength = parseFloat(document.getElementById('fence-length').value);
+            const fenceHeight = parseFloat(document.getElementById('fence-height').value);
+            const plankWidth = parseFloat(document.getElementById('shtaketnik-width').value);
+            const gapWidth = parseFloat(document.getElementById('gap-width').value);
+            const mountingType = document.getElementById('mounting-type').value;
+            const lagCount = parseInt(document.getElementById('lag-count-shtaketnik').value);
+            const pricePerMeter = parseFloat(document.getElementById('price-per-meter').value) || 0;
+            
+            // Calculate planks for single side
+            let plankCount = Math.ceil((fenceLength * 1000) / (plankWidth + gapWidth));
+            
+            // For chess mounting: planks * 2 - 1
+            if (mountingType === 'chess') {
+                plankCount = plankCount * 2 - 1;
+            }
+            
+            const totalLength = (plankCount * fenceHeight).toFixed(2);
+            const screwsCount = plankCount * lagCount * 2;
+            const cost = pricePerMeter > 0 ? (parseFloat(totalLength) * pricePerMeter).toFixed(2) : null;
+            
+            document.getElementById('shtaketnik-planks').textContent = `${plankCount} шт`;
+            document.getElementById('shtaketnik-length').textContent = `${totalLength} м`;
+            document.getElementById('shtaketnik-screws').textContent = `${screwsCount} шт`;
+            document.getElementById('shtaketnik-cost').textContent = cost ? `${cost} ₽` : '—';
+            document.getElementById('shtaketnik-results').classList.add('show');
+            
+            // Add to history
+            const mountingText = mountingType === 'single' ? 'односторонний' : 'двусторонний шахматка';
+            addToHistory(`Штакетник: ${plankCount} планок, ${totalLength} м материала (${fenceLength}×${fenceHeight}м, ${mountingText})`);
+        }
+        
+        // Calculator 3: Profnastil
+        function calculateProfnastil() {
+            clearAllErrors();
+            
+            const isValid = [
+                validateInput('prof-fence-length', 0.1),
+                validateInput('prof-fence-height', 0.1)
+            ].every(valid => valid);
+            
+            if (!isValid) return;
+            
+            const fenceLength = parseFloat(document.getElementById('prof-fence-length').value);
+            const fenceHeight = parseFloat(document.getElementById('prof-fence-height').value);
+            const sheetWidth = parseFloat(document.getElementById('sheet-width').value);
+            const postDistance = parseFloat(document.getElementById('post-distance').value);
+            const concreteDepth = parseFloat(document.getElementById('concrete-depth').value);
+            const lagCount = parseInt(document.getElementById('lag-count-prof').value);
+            const sheetPrice = parseFloat(document.getElementById('sheet-price').value) || 0;
+            
+            const sheetsCount = Math.ceil(fenceLength / sheetWidth);
+            const postsCount = Math.ceil(fenceLength / postDistance) + 1;
+            const lagsLength = (fenceLength * lagCount).toFixed(2);
+            const screwsCount = sheetsCount * 10;
+            const concreteVolume = (postsCount * (0.3 * 0.3 * concreteDepth)).toFixed(2);
+            const cost = sheetPrice > 0 ? (sheetsCount * sheetPrice).toFixed(2) : null;
+            
+            document.getElementById('prof-sheets').textContent = `${sheetsCount} шт`;
+            document.getElementById('prof-posts').textContent = `${postsCount} шт`;
+            document.getElementById('prof-lags').textContent = `${lagsLength} м`;
+            document.getElementById('prof-screws').textContent = `${screwsCount} шт`;
+            document.getElementById('prof-concrete').textContent = `${concreteVolume} м³`;
+            document.getElementById('prof-cost').textContent = cost ? `${cost} ₽` : '—';
+            document.getElementById('profnastil-results').classList.add('show');
+            
+            // Add to history
+            addToHistory(`Профнастил: ${sheetsCount} листов, ${postsCount} столбов (забор ${fenceLength}×${fenceHeight}м)`);
+        }
+        
+        // Calculator 4: Screws
+        function calculateScrews() {
+            clearAllErrors();
+            
+            const isValid = validateInput('element-count', 1);
+            if (!isValid) return;
+            
+            const materialType = document.getElementById('material-type').value;
+            const elementCount = parseInt(document.getElementById('element-count').value);
+            const lagCount = parseInt(document.getElementById('lag-count-screws').value);
+            
+            let screwsCount;
+            let screwWeight;
+            
+            if (materialType === 'profnastil') {
+                screwsCount = elementCount * 10;
+                screwWeight = screwsCount * 0.0035; // Weight for profnastil screws 4.8×29
+            } else {
+                screwsCount = elementCount * lagCount * 2;
+                screwWeight = screwsCount * 0.0035; // Approximate weight
+            }
+            
+            const screwsWithReserve = Math.ceil(screwsCount * 1.1);
+            
+            document.getElementById('screws-count').textContent = `${screwsCount} шт`;
+            document.getElementById('screws-weight').textContent = `${screwWeight.toFixed(2)} кг`;
+            document.getElementById('screws-reserve').textContent = `${screwsWithReserve} шт`;
+            document.getElementById('screws-results').classList.add('show');
+            
+            // Add to history
+            const materialText = materialType === 'profnastil' ? 'профнастил' : 'штакетник';
+            addToHistory(`Саморезы для ${materialText}: ${screwsCount} шт (${elementCount} элементов, ${lagCount} лаги)`);
+        }
+        
+        // Calculator 6: Even Spacing
+        function calculateEvenSpacing() {
+            clearAllErrors();
+            
+            const isValid = [
+                validateInput('span-length', 100),
+                validateInput('even-plank-count', 2),
+                validateInput('even-plank-width', 1)
+            ].every(valid => valid);
+            
+            if (!isValid) return;
+            
+            const spanLength = parseFloat(document.getElementById('span-length').value);
+            const plankCount = parseInt(document.getElementById('even-plank-count').value);
+            const plankWidth = parseFloat(document.getElementById('even-plank-width').value);
+            
+            // Validation: check if planks fit in span
+            const totalPlanksWidth = plankCount * plankWidth;
+            if (totalPlanksWidth >= spanLength) {
+                document.getElementById('even-plank-count-error').textContent = 'Слишком много штакетин или они слишком широкие для данного пролёта';
+                return;
+            }
+            
+            // Calculate using formula: (span_length - plank_count * plank_width) / (plank_count + 1)
+            const totalGapsWidth = spanLength - totalPlanksWidth;
+            const gapCount = plankCount + 1; // including edge gaps
+            const gapDistance = totalGapsWidth / gapCount;
+            
+            // Update results
+            document.getElementById('even-gap-distance').textContent = `${gapDistance.toFixed(2)} мм`;
+            document.getElementById('even-edge-distance').textContent = `${gapDistance.toFixed(2)} мм`;
+            document.getElementById('even-total-planks-width').textContent = `${totalPlanksWidth.toFixed(2)} мм`;
+            document.getElementById('even-total-gaps-width').textContent = `${totalGapsWidth.toFixed(2)} мм`;
+            
+            // Draw visualization
+            drawSpacingVisualization(spanLength, plankCount, plankWidth, gapDistance);
+            
+            document.getElementById('even-spacing-results').classList.add('show');
+            
+            // Add to history
+            addToHistory(`Равномерная разметка: зазор ${gapDistance.toFixed(2)} мм (пролёт ${spanLength}мм, ${plankCount} штакетин по ${plankWidth}мм)`);
+        }
+        
+        function drawSpacingVisualization(spanLength, plankCount, plankWidth, gapDistance) {
+            const canvas = document.getElementById('spacing-canvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Calculate scaling to fit canvas
+            const padding = 20;
+            const availableWidth = canvas.width - (padding * 2);
+            const scale = availableWidth / spanLength;
+            
+            // Canvas dimensions
+            const canvasHeight = 60;
+            const startX = padding;
+            const startY = 30;
+            
+            // Draw span border
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(startX, startY, spanLength * scale, canvasHeight);
+            
+            // Draw planks and gaps
+            let currentX = startX + (gapDistance * scale);
+            
+            for (let i = 0; i < plankCount; i++) {
+                // Draw plank
+                ctx.fillStyle = '#2563eb';
+                ctx.fillRect(currentX, startY + 5, plankWidth * scale, canvasHeight - 10);
+                
+                // Draw plank outline
+                ctx.strokeStyle = '#1d4ed8';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(currentX, startY + 5, plankWidth * scale, canvasHeight - 10);
+                
+                currentX += plankWidth * scale;
+                
+                // Draw gap (except after last plank)
+                if (i < plankCount - 1) {
+                    // Draw gap indicator lines
+                    ctx.strokeStyle = '#dc2626';
+                    ctx.lineWidth = 1;
+                    ctx.setLineDash([3, 3]);
+                    
+                    const gapStartX = currentX;
+                    const gapEndX = currentX + (gapDistance * scale);
+                    const gapY = startY + canvasHeight / 2;
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(gapStartX, gapY - 5);
+                    ctx.lineTo(gapStartX, gapY + 5);
+                    ctx.moveTo(gapEndX, gapY - 5);
+                    ctx.lineTo(gapEndX, gapY + 5);
+                    ctx.moveTo(gapStartX, gapY);
+                    ctx.lineTo(gapEndX, gapY);
+                    ctx.stroke();
+                    
+                    ctx.setLineDash([]);
+                    
+                    currentX += gapDistance * scale;
+                }
+            }
+            
+            // Draw edge gap indicators
+            ctx.strokeStyle = '#059669';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([3, 3]);
+            
+            // Left edge gap
+            const leftGapY = startY + canvasHeight + 10;
+            ctx.beginPath();
+            ctx.moveTo(startX, leftGapY);
+            ctx.lineTo(startX + (gapDistance * scale), leftGapY);
+            ctx.stroke();
+            
+            // Right edge gap
+            const rightGapStartX = startX + spanLength * scale - (gapDistance * scale);
+            ctx.beginPath();
+            ctx.moveTo(rightGapStartX, leftGapY);
+            ctx.lineTo(startX + spanLength * scale, leftGapY);
+            ctx.stroke();
+            
+            ctx.setLineDash([]);
+            
+            // Add labels
+            ctx.fillStyle = '#1e293b';
+            ctx.font = '12px Arial';
+            ctx.textAlign = 'center';
+            
+            // Gap distance label
+            ctx.fillText(`${gapDistance.toFixed(1)} мм`, startX + (gapDistance * scale) / 2, startY - 5);
+            
+            // Span length label
+            ctx.fillText(`${spanLength} мм`, startX + (spanLength * scale) / 2, startY + canvasHeight + 25);
+            
+            // Plank width label (on first plank)
+            if (plankCount > 0) {
+                ctx.fillText(`${plankWidth} мм`, startX + (gapDistance * scale) + (plankWidth * scale) / 2, startY + canvasHeight / 2 + 4);
+            }
+        }
+        
+        // Calculator 5: Perimeter
+        function toggleAreaInputs() {
+            const areaType = document.getElementById('area-type').value;
+            const rectangularInputs = document.getElementById('rectangular-inputs');
+            const customInputs = document.getElementById('custom-inputs');
+            
+            if (areaType === 'rectangular') {
+                rectangularInputs.style.display = 'block';
+                customInputs.style.display = 'none';
+            } else {
+                rectangularInputs.style.display = 'none';
+                customInputs.style.display = 'block';
+            }
+        }
+        
+        function calculatePerimeter() {
+            clearAllErrors();
+            
+            const areaType = document.getElementById('area-type').value;
+            const gateWidth = parseFloat(document.getElementById('gate-width').value) || 0;
+            let perimeter = 0;
+            let isValid = true;
+            
+            if (areaType === 'rectangular') {
+                isValid = [
+                    validateInput('area-length', 0.1),
+                    validateInput('area-width', 0.1)
+                ].every(valid => valid);
+                
+                if (isValid) {
+                    const length = parseFloat(document.getElementById('area-length').value);
+                    const width = parseFloat(document.getElementById('area-width').value);
+                    perimeter = (length + width) * 2;
+                }
+            } else {
+                isValid = [
+                    validateInput('side-a', 0.1),
+                    validateInput('side-b', 0.1),
+                    validateInput('side-c', 0.1),
+                    validateInput('side-d', 0.1)
+                ].every(valid => valid);
+                
+                if (isValid) {
+                    const sideA = parseFloat(document.getElementById('side-a').value);
+                    const sideB = parseFloat(document.getElementById('side-b').value);
+                    const sideC = parseFloat(document.getElementById('side-c').value);
+                    const sideD = parseFloat(document.getElementById('side-d').value);
+                    perimeter = sideA + sideB + sideC + sideD;
+                }
+            }
+            
+            if (!isValid) return;
+            
+            const finalPerimeter = (perimeter - gateWidth).toFixed(2);
+            
+            document.getElementById('total-perimeter').textContent = `${finalPerimeter} м`;
+            document.getElementById('perimeter-results').classList.add('show');
+            
+            // Add to history
+            const areaText = areaType === 'rectangular' ? 'прямоугольный' : 'произвольный';
+            addToHistory(`Периметр участка (${areaText}): ${finalPerimeter} м`);
+        }
+        
+        // Clear form function
+        function clearForm(calculatorType) {
+            const calculator = document.getElementById(calculatorType);
+            const inputs = calculator.querySelectorAll('input');
+            const selects = calculator.querySelectorAll('select');
+            const results = calculator.querySelector('.results');
+            
+            inputs.forEach(input => {
+                if (input.type === 'number') {
+                    // Reset to default values where applicable
+                    switch (input.id) {
+                        case 'plank-width':
+                        case 'shtaketnik-width':
+                            input.value = '125';
+                            break;
+                        case 'gap-width':
+                            input.value = '50';
+                            break;
+                        case 'sheet-width':
+                            input.value = '1.1';
+                            break;
+                        case 'post-distance':
+                            input.value = '2.5';
+                            break;
+                        case 'concrete-depth':
+                            input.value = '1.2';
+                            break;
+                        case 'gate-width':
+                            input.value = '0';
+                            break;
+                        case 'even-plank-width':
+                            input.value = '125';
+                            break;
+                        default:
+                            input.value = '';
+                    }
+                } else {
+                    input.value = '';
+                }
+                input.style.borderColor = '';
+            });
+            
+            selects.forEach(select => {
+                select.selectedIndex = 0;
+            });
+            
+            if (results) {
+                results.classList.remove('show');
+            }
+            
+            clearAllErrors();
+            
+            // Reset area inputs visibility
+            if (calculatorType === 'perimeter') {
+                toggleAreaInputs();
+            }
+        }
+        
+        // Copy results function
+        function copyResults(calculatorType) {
+            const results = document.getElementById(`${calculatorType}-results`);
+            const resultItems = results.querySelectorAll('.result-item');
+            let textToCopy = `Результаты расчёта:\n\n`;
+            
+            resultItems.forEach(item => {
+                const label = item.querySelector('.result-label').textContent;
+                const value = item.querySelector('.result-value').textContent;
+                textToCopy += `${label} ${value}\n`;
+            });
+            
+            textToCopy += `\nДата расчёта: ${new Date().toLocaleString('ru-RU')}`;
+            
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                showSuccessMessage('Результаты скопированы в буфер обмена!');
+            }).catch(() => {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = textToCopy;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showSuccessMessage('Результаты скопированы в буфер обмена!');
+            });
+        }
+        
+        // Show success message
+        function showSuccessMessage(message) {
+            const successDiv = document.createElement('div');
+            successDiv.className = 'success-message';
+            successDiv.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+            
+            const calculator = document.querySelector('.calculator.active');
+            calculator.insertBefore(successDiv, calculator.querySelector('.results'));
+            
+            setTimeout(() => {
+                successDiv.remove();
+            }, 3000);
+        }
+        
+        // History management
+        function addToHistory(calculation) {
+            const timestamp = new Date().toLocaleString('ru-RU');
+            calculationHistory.unshift(`${timestamp}: ${calculation}`);
+            
+            // Keep only last 10 calculations
+            if (calculationHistory.length > 10) {
+                calculationHistory = calculationHistory.slice(0, 10);
+            }
+            
+            updateHistoryDisplay();
+        }
+        
+        function updateHistoryDisplay() {
+            const historyContainer = document.getElementById('calculation-history');
+            
+            if (calculationHistory.length === 0) {
+                historyContainer.innerHTML = '<p style="color: var(--text-secondary); font-style: italic;">Здесь будут отображаться ваши последние расчёты</p>';
+                return;
+            }
+            
+            historyContainer.innerHTML = calculationHistory.map(item => 
+                `<div class="history-item">${item}</div>`
+            ).join('');
+        }
+        
+        // Initialize tooltips and other interactions
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize area inputs visibility
+            toggleAreaInputs();
+            
+            // Add input validation on blur
+            document.querySelectorAll('input[type="number"]').forEach(input => {
+                input.addEventListener('blur', function() {
+                    if (this.value && parseFloat(this.value) < 0) {
+                        this.value = Math.abs(parseFloat(this.value));
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
